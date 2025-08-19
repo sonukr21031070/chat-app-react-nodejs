@@ -1,21 +1,33 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import Logo from "../assets/logo.svg";
+import ProfileModal from "./ProfileModal";
 
 export default function Contacts({ contacts, changeChat }) {
   const [currentUserName, setCurrentUserName] = useState(undefined);
   const [currentUserImage, setCurrentUserImage] = useState(undefined);
   const [currentSelected, setCurrentSelected] = useState(undefined);
-  useEffect(async () => {
-    const data = await JSON.parse(
-      localStorage.getItem(process.env.REACT_APP_LOCALHOST_KEY)
-    );
-    setCurrentUserName(data.username);
-    setCurrentUserImage(data.avatarImage);
+  const [selectedContact, setSelectedContact] = useState(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      const data = await JSON.parse(
+        localStorage.getItem(process.env.REACT_APP_LOCALHOST_KEY)
+      );
+      setCurrentUserName(data.username);
+      setCurrentUserImage(data.avatarImage);
+    };
+    fetchUser();
   }, []);
   const changeCurrentChat = (index, contact) => {
     setCurrentSelected(index);
     changeChat(contact);
+  };
+  const showProfile = (contact) => {
+    setSelectedContact(contact);
+  };
+
+  const closeProfile = () => {
+    setSelectedContact(null);
   };
   return (
     <>
@@ -35,7 +47,13 @@ export default function Contacts({ contacts, changeChat }) {
                   }`}
                   onClick={() => changeCurrentChat(index, contact)}
                 >
-                  <div className="avatar">
+                  <div
+                    className="avatar"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showProfile(contact);
+                    }}
+                  >
                     <img
                       src={`data:image/svg+xml;base64,${contact.avatarImage}`}
                       alt=""
@@ -60,6 +78,9 @@ export default function Contacts({ contacts, changeChat }) {
             </div>
           </div>
         </Container>
+      )}
+      {selectedContact && (
+        <ProfileModal contact={selectedContact} onClose={closeProfile} />
       )}
     </>
   );
@@ -150,3 +171,4 @@ const Container = styled.div`
     }
   }
 `;
+
